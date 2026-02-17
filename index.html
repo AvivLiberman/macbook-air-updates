@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MacBook Air M5 Tracker</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #f5f5f7;
+            color: #1d1d1f;
+            line-height: 1.5;
+        }
+
+        header {
+            background: #fff;
+            border-bottom: 1px solid #d2d2d7;
+            padding: 2rem 1.5rem 1.5rem;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.25rem;
+        }
+
+        header p {
+            color: #6e6e73;
+            font-size: 1.05rem;
+            margin-bottom: 1rem;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .controls button {
+            padding: 0.5rem 1.25rem;
+            border: none;
+            border-radius: 980px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        #refreshBtn {
+            background: #0071e3;
+            color: #fff;
+        }
+        #refreshBtn:hover { background: #0077ed; }
+
+        .meta {
+            font-size: 0.8rem;
+            color: #86868b;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .status-bar .count {
+            font-size: 0.9rem;
+            color: #6e6e73;
+        }
+
+        .feed-errors {
+            margin-bottom: 1rem;
+        }
+
+        .feed-error {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 12px;
+            padding: 0.6rem 1rem;
+            font-size: 0.85rem;
+            color: #664d03;
+            margin-bottom: 0.5rem;
+        }
+
+        .spinner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 1rem;
+            color: #86868b;
+        }
+
+        .spinner::before {
+            content: "";
+            width: 32px;
+            height: 32px;
+            border: 3px solid #d2d2d7;
+            border-top-color: #0071e3;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #86868b;
+        }
+
+        .no-results h3 { margin-bottom: 0.5rem; color: #1d1d1f; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (min-width: 960px) {
+            .grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 1.25rem;
+            border: 1px solid #e8e8ed;
+            transition: box-shadow 0.2s, transform 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.6rem;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.2rem 0.6rem;
+            border-radius: 980px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .badge-macrumors      { background: #e3f2fd; color: #1565c0; }
+        .badge-9to5mac        { background: #e8f5e9; color: #2e7d32; }
+        .badge-appleinsider   { background: #fce4ec; color: #c62828; }
+        .badge-bloomberg      { background: #f3e5f5; color: #6a1b9a; }
+        .badge-daringfireball { background: #fff3e0; color: #e65100; }
+        .badge-theverge       { background: #ede7f6; color: #4527a0; }
+        .badge-techcrunch     { background: #e8f5e9; color: #1b5e20; }
+        .badge-arstechnica    { background: #fff8e1; color: #f57f17; }
+        .badge-macworld       { background: #e0f7fa; color: #00695c; }
+        .badge-cultofmac      { background: #fbe9e7; color: #bf360c; }
+        .badge-imore          { background: #e8eaf6; color: #283593; }
+        .badge-tomsguide      { background: #efebe9; color: #4e342e; }
+        .badge-wired          { background: #f3e5f5; color: #7b1fa2; }
+
+        .card-date {
+            font-size: 0.75rem;
+            color: #86868b;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            line-height: 1.35;
+        }
+
+        .card-title a {
+            color: #1d1d1f;
+            text-decoration: none;
+        }
+
+        .card-title a:hover { color: #0071e3; }
+
+        .card-snippet {
+            font-size: 0.85rem;
+            color: #6e6e73;
+            flex: 1;
+            margin-bottom: 0.75rem;
+        }
+
+        .card-link {
+            font-size: 0.8rem;
+            color: #0071e3;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .card-link:hover { text-decoration: underline; }
+
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: #86868b;
+            font-size: 0.8rem;
+            border-top: 1px solid #e8e8ed;
+            margin-top: 2rem;
+        }
+
+        footer a { color: #0071e3; text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>MacBook Air M5 Tracker</h1>
+    <p>Latest updates, leaks, and release info from top Apple news sources</p>
+    <div class="controls">
+        <button id="refreshBtn" onclick="loadFeeds()">Refresh</button>
+        <span class="meta" id="lastUpdated"></span>
+    </div>
+</header>
+
+<main>
+    <div class="feed-errors" id="feedErrors"></div>
+    <div class="status-bar">
+        <span class="count" id="articleCount"></span>
+    </div>
+    <div id="content">
+        <div class="spinner">Loading feeds&hellip;</div>
+    </div>
+</main>
+
+<footer>
+    Sources:
+    <a href="https://www.macrumors.com" target="_blank" rel="noopener">MacRumors</a> &middot;
+    <a href="https://9to5mac.com" target="_blank" rel="noopener">9to5Mac</a> &middot;
+    <a href="https://appleinsider.com" target="_blank" rel="noopener">AppleInsider</a> &middot;
+    <a href="https://www.bloomberg.com" target="_blank" rel="noopener">Bloomberg</a> &middot;
+    <a href="https://daringfireball.net" target="_blank" rel="noopener">Daring Fireball</a> &middot;
+    <a href="https://www.theverge.com" target="_blank" rel="noopener">The Verge</a> &middot;
+    <a href="https://techcrunch.com" target="_blank" rel="noopener">TechCrunch</a> &middot;
+    <a href="https://arstechnica.com" target="_blank" rel="noopener">Ars Technica</a> &middot;
+    <a href="https://www.macworld.com" target="_blank" rel="noopener">Macworld</a> &middot;
+    <a href="https://www.cultofmac.com" target="_blank" rel="noopener">Cult of Mac</a> &middot;
+    <a href="https://www.imore.com" target="_blank" rel="noopener">iMore</a> &middot;
+    <a href="https://www.tomsguide.com" target="_blank" rel="noopener">Tom's Guide</a> &middot;
+    <a href="https://www.wired.com" target="_blank" rel="noopener">Wired</a>
+</footer>
+
+<script>
+const FEEDS = [
+    { name: "MacRumors",       badge: "badge-macrumors",      url: "https://www.macrumors.com/macrumors.xml" },
+    { name: "9to5Mac",         badge: "badge-9to5mac",        url: "https://9to5mac.com/feed/" },
+    { name: "AppleInsider",    badge: "badge-appleinsider",   url: "https://appleinsider.com/rss/news/" },
+    { name: "Bloomberg",       badge: "badge-bloomberg",      url: "https://www.bloomberg.com/authors/AS8H9v_89y8/mark-gurman.rss" },
+    { name: "Daring Fireball", badge: "badge-daringfireball", url: "https://daringfireball.net/feeds/main" },
+    { name: "The Verge",       badge: "badge-theverge",       url: "https://www.theverge.com/rss/apple/index.xml" },
+    { name: "TechCrunch",      badge: "badge-techcrunch",     url: "https://techcrunch.com/tag/apple/feed" },
+    { name: "Ars Technica",    badge: "badge-arstechnica",    url: "https://feeds.arstechnica.com/arstechnica/apple" },
+    { name: "Macworld",        badge: "badge-macworld",       url: "https://www.macworld.com/feed" },
+    { name: "Cult of Mac",     badge: "badge-cultofmac",      url: "https://www.cultofmac.com/feed" },
+    { name: "iMore",           badge: "badge-imore",          url: "https://www.imore.com/rss.xml" },
+    { name: "Tom's Guide",     badge: "badge-tomsguide",      url: "https://www.tomsguide.com/feeds/all" },
+    { name: "Wired",           badge: "badge-wired",          url: "https://www.wired.com/feed/category/gear" },
+];
+
+const PROXIES = [
+    url => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
+    url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+];
+
+let allArticles = [];
+
+function matchesFilter(text) {
+    const hasMacBookAir = /macbook\s*air/i.test(text);
+    const hasM5 = /\bm5\b/i.test(text);
+    return hasMacBookAir && hasM5;
+}
+
+function stripHtml(html) {
+    const tmp = document.createElement("div");
+    tmp.innerHTML = html;
+    return tmp.textContent || tmp.innerText || "";
+}
+
+function truncate(str, len) {
+    if (str.length <= len) return str;
+    return str.slice(0, len).trimEnd() + "…";
+}
+
+function relativeDate(date) {
+    const now = new Date();
+    const diff = now - date;
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return "Just now";
+    if (mins < 60) return `${mins}m ago`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    if (days < 7) return `${days}d ago`;
+    return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+function parseRSS(xml, feed) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(xml, "text/xml");
+
+    // Handle Atom feeds (Daring Fireball)
+    const isAtom = doc.querySelector("feed > entry") !== null;
+    const items = isAtom
+        ? doc.querySelectorAll("entry")
+        : doc.querySelectorAll("item");
+
+    const articles = [];
+    items.forEach(item => {
+        let title, link, description, pubDate;
+
+        if (isAtom) {
+            title = item.querySelector("title")?.textContent || "";
+            link = item.querySelector("link[rel='alternate']")?.getAttribute("href")
+                || item.querySelector("link")?.getAttribute("href") || "";
+            description = item.querySelector("summary")?.textContent
+                || item.querySelector("content")?.textContent || "";
+            pubDate = item.querySelector("published")?.textContent
+                || item.querySelector("updated")?.textContent || "";
+        } else {
+            title = item.querySelector("title")?.textContent || "";
+            link = item.querySelector("link")?.textContent || "";
+            description = item.querySelector("description")?.textContent || "";
+            pubDate = item.querySelector("pubDate")?.textContent || "";
+        }
+
+        const cleanDesc = stripHtml(description);
+        const date = new Date(pubDate);
+
+        articles.push({
+            title,
+            link,
+            description: truncate(cleanDesc, 200),
+            date: isNaN(date) ? new Date(0) : date,
+            source: feed.name,
+            badge: feed.badge,
+            searchText: (title + " " + cleanDesc).toLowerCase(),
+        });
+    });
+
+    return articles;
+}
+
+async function fetchFeed(feed) {
+    let lastError;
+    for (const makeUrl of PROXIES) {
+        try {
+            const resp = await fetch(makeUrl(feed.url));
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const text = await resp.text();
+            return parseRSS(text, feed);
+        } catch (e) {
+            lastError = e;
+        }
+    }
+    throw lastError;
+}
+
+function renderArticles(articles) {
+    const content = document.getElementById("content");
+    const countEl = document.getElementById("articleCount");
+
+    if (articles.length === 0) {
+        content.innerHTML = `
+            <div class="no-results">
+                <h3>No MacBook Air M5 articles found</h3>
+                <p>No articles mentioning both "MacBook Air" and "M5" were found in the current feeds.</p>
+            </div>`;
+        countEl.textContent = "0 articles";
+        return;
+    }
+
+    countEl.textContent = `${articles.length} article${articles.length !== 1 ? "s" : ""}`;
+
+    const html = articles.map(a => `
+        <div class="card">
+            <div class="card-header">
+                <span class="badge ${a.badge}">${a.source}</span>
+                <span class="card-date">${relativeDate(a.date)}</span>
+            </div>
+            <h3 class="card-title">
+                <a href="${a.link}" target="_blank" rel="noopener">${a.title}</a>
+            </h3>
+            <p class="card-snippet">${a.description}</p>
+            <a class="card-link" href="${a.link}" target="_blank" rel="noopener">Read article &rarr;</a>
+        </div>`).join("");
+
+    content.innerHTML = `<div class="grid">${html}</div>`;
+}
+
+function displayArticles() {
+    const filtered = allArticles.filter(a => matchesFilter(a.searchText));
+    renderArticles(filtered);
+}
+
+async function loadFeeds() {
+    const content = document.getElementById("content");
+    const errorsEl = document.getElementById("feedErrors");
+    content.innerHTML = '<div class="spinner">Loading feeds&hellip;</div>';
+    errorsEl.innerHTML = "";
+    document.getElementById("articleCount").textContent = "";
+
+    allArticles = [];
+    const errors = [];
+
+    const results = await Promise.allSettled(FEEDS.map(f => fetchFeed(f)));
+
+    results.forEach((result, i) => {
+        if (result.status === "fulfilled") {
+            allArticles.push(...result.value);
+        } else {
+            errors.push(FEEDS[i].name);
+        }
+    });
+
+    allArticles.sort((a, b) => b.date - a.date);
+
+    if (errors.length > 0) {
+        errorsEl.innerHTML = errors.map(name =>
+            `<div class="feed-error">Could not load feed from <strong>${name}</strong>. It may be blocked or temporarily unavailable.</div>`
+        ).join("");
+    }
+
+    document.getElementById("lastUpdated").textContent =
+        "Updated " + new Date().toLocaleTimeString();
+
+    displayArticles();
+}
+
+loadFeeds();
+</script>
+
+</body>
+</html>
